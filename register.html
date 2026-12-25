@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — NEXORA</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-logo"><span class="brand-mark">N</span><span>NEXORA</span></a>
+      <div class="nav-actions">
+        <button class="icon-btn" data-theme-toggle aria-label="Toggle theme">☀️</button>
+        <a href="login.html" class="btn btn-secondary btn-sm">Login</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-wrapper">
+    <div class="glass-card auth-card">
+      <h1 style="font-size:1.8rem;margin-bottom:6px;">Start Free with NEXORA</h1>
+      <p class="text-muted text-sm mb-2">Build your unified productivity workspace in seconds.</p>
+      <div class="demo-alert">Demo Auth: Passwords are not stored in LocalStorage. Real deployments require backend authentication.</div>
+
+      <form id="registerForm" novalidate>
+        <div class="form-group">
+          <label for="regName">Full Name</label>
+          <input type="text" id="regName" class="form-control" placeholder="e.g. Ayesha Ahmed" required>
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email Address</label>
+          <input type="email" id="regEmail" class="form-control" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password (min. 6 characters)</label>
+          <input type="password" id="regPassword" class="form-control" placeholder="••••••••" required>
+        </div>
+        <div class="form-error mb-2" id="regError"></div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Create Free Account</button>
+      </form>
+      <p class="text-center text-muted text-sm mt-2">Already have an account? <a href="login.html" style="color:var(--accent-cyan-light);font-weight:600;">Sign in</a></p>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

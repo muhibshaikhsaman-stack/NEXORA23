@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — NEXORA</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-logo"><span class="brand-mark">N</span><span>NEXORA</span></a>
+      <div class="nav-actions">
+        <button class="icon-btn" data-theme-toggle aria-label="Toggle theme">☀️</button>
+        <a href="register.html" class="btn btn-primary btn-sm">Create Account</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-wrapper">
+    <div class="glass-card auth-card">
+      <h1 style="font-size:1.8rem;margin-bottom:6px;">Welcome Back</h1>
+      <p class="text-muted text-sm mb-2">Sign in to access your NEXORA workspace.</p>
+      <div class="demo-alert">Demo Auth: Uses LocalStorage only. Production apps must use a secure backend with hashed passwords.</div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" class="form-control" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+        </div>
+        <div class="flex-between mb-2">
+          <span class="form-error" id="loginError"></span>
+          <a href="#" id="forgotPassBtn" class="text-sm" style="color:var(--accent-cyan-light);">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In</button>
+      </form>
+      <p class="text-center text-muted text-sm mt-2">New to NEXORA? <a href="register.html" style="color:var(--accent-purple-light);font-weight:600;">Create free account</a></p>
+    </div>
+  </main>
+
+  <!-- Forgot Password Modal -->
+  <div class="modal-backdrop" id="forgotModal">
+    <div class="modal-box">
+      <button class="modal-close" data-close-modal>&times;</button>
+      <h3 class="mb-1">Reset Password (Demo)</h3>
+      <p class="text-muted text-sm mb-2">Enter your email address and we will simulate sending a reset link.</p>
+      <form id="forgotForm">
+        <div class="form-group">
+          <label for="forgotEmail">Email Address</label>
+          <input type="email" id="forgotEmail" class="form-control" placeholder="you@example.com" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Send Reset Link</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
