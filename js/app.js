@@ -6,8 +6,11 @@
 window.NEXORA = (() => {
   'use strict';
 
+  const API_BASE = window.NEXORA_API_BASE || 'https://nexor-backend-pi.vercel.app/api';
+
   const KEYS = {
     theme: 'nexora_theme',
+    token: 'nexora_token',
     user: 'nexora_user',
     users: 'nexora_users',
     tasks: 'nexora_tasks',
@@ -20,6 +23,50 @@ window.NEXORA = (() => {
     resume: 'nexora_resume',
     activities: 'nexora_activities'
   };
+
+  const SECTION_MAP = {
+    [KEYS.tasks]: 'tasks',
+    [KEYS.notes]: 'notes',
+    [KEYS.study]: 'study',
+    [KEYS.projects]: 'projects',
+    [KEYS.finance]: 'finance',
+    [KEYS.resume]: 'resume',
+    [KEYS.activities]: 'activities'
+  };
+
+  function getToken() {
+    try { return localStorage.getItem(KEYS.token) || ''; } catch { return ''; }
+  }
+
+  function syncSectionToCloud(key, data) {
+    const section = SECTION_MAP[key];
+    const token = getToken();
+    if (!section || !token) return;
+    fetch(`${API_BASE}/workspace/${section}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ data })
+    }).catch(() => { /* offline fallback: stays in localStorage */ });
+  }
+
+  function hydrateWorkspace(workspace) {
+    if (!workspace) return;
+    Object.entries(SECTION_MAP).forEach(([storageKey, section]) => {
+      if (workspace[section] !== undefined) {
+        try { localStorage.setItem(storageKey, JSON.stringify(workspace[section])); } catch {}
+      }
+    });
+  }
+
+  async function apiRequest(path, options = {}) {
+    const token = getToken();
+    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || 'Request failed');
+    return body;
+  }
 
   function load(key, fallback) {
     try {
@@ -36,6 +83,7 @@ window.NEXORA = (() => {
     } catch {
       /* ignore quota errors */
     }
+    syncSectionToCloud(key, data);
   }
 
   function formatPKR(val) {
@@ -148,7 +196,8 @@ window.NEXORA = (() => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         localStorage.removeItem(KEYS.user);
-        toast('Signed out of NEXORA demo session');
+        localStorage.removeItem(KEYS.token);
+        toast('Signed out of NEXORA');
         setTimeout(() => { window.location.href = 'login.html'; }, 500);
       });
     });
@@ -167,5 +216,5 @@ window.NEXORA = (() => {
 
   document.addEventListener('DOMContentLoaded', initSharedUI);
 
-  return { KEYS, load, save, formatPKR, logActivity, toast, toggleTheme };
+  return { KEYS, API_BASE, load, save, formatPKR, logActivity, toast, toggleTheme, apiRequest, hydrateWorkspace, getToken };
 })();

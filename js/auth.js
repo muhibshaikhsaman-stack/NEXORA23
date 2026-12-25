@@ -4,12 +4,12 @@
    ========================================================= */
 
 document.addEventListener('DOMContentLoaded', () => {
-  const { KEYS, load, save, toast, logActivity } = window.NEXORA;
+  const { KEYS, load, save, toast, logActivity, apiRequest, hydrateWorkspace } = window.NEXORA;
 
   // Register Form
   const regForm = document.getElementById('registerForm');
   if (regForm) {
-    regForm.addEventListener('submit', (e) => {
+    regForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('regName').value.trim();
       const email = document.getElementById('regEmail').value.trim().toLowerCase();
@@ -22,23 +22,27 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       err.textContent = '';
 
-      // Demo only: store user profile without plain-text password
-      const users = load(KEYS.users, []);
-      if (!users.some((u) => u.email === email)) {
-        users.push({ name, email, role: 'Free Member', joined: new Date().toLocaleDateString() });
-        save(KEYS.users, users);
+      try {
+        const res = await apiRequest('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ name, email, password: pass })
+        });
+        localStorage.setItem(KEYS.token, res.token);
+        save(KEYS.user, res.user);
+        hydrateWorkspace(res.workspace);
+        toast('Account created & saved to MongoDB!', 'success');
+        setTimeout(() => { window.location.href = 'dashboard.html'; }, 700);
+      } catch (apiErr) {
+        err.textContent = apiErr.message || 'Could not reach backend server.';
+        toast(err.textContent, 'error');
       }
-      save(KEYS.user, { name, email, role: 'Free Member', bio: 'NEXORA Workspace Member' });
-      logActivity(`Created demo account for ${name}`);
-      toast('Account created! Redirecting to dashboard...', 'success');
-      setTimeout(() => { window.location.href = 'dashboard.html'; }, 700);
     });
   }
 
   // Login Form
   const loginForm = document.getElementById('loginForm');
   if (loginForm) {
-    loginForm.addEventListener('submit', (e) => {
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const pass = document.getElementById('loginPassword').value;
@@ -50,18 +54,20 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       err.textContent = '';
 
-      const users = load(KEYS.users, []);
-      const found = users.find((u) => u.email === email);
-      const name = found ? found.name : email.split('@')[0].replace(/[._-]/g, ' ');
-      save(KEYS.user, {
-        name: name.replace(/\b\w/g, (c) => c.toUpperCase()),
-        email,
-        role: found ? found.role : 'Pro Member',
-        bio: 'Productive NEXORA user'
-      });
-      logActivity('Signed in to NEXORA workspace');
-      toast('Welcome back! Opening dashboard...', 'success');
-      setTimeout(() => { window.location.href = 'dashboard.html'; }, 600);
+      try {
+        const res = await apiRequest('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password: pass })
+        });
+        localStorage.setItem(KEYS.token, res.token);
+        save(KEYS.user, res.user);
+        hydrateWorkspace(res.workspace);
+        toast('Signed in! Synced with MongoDB.', 'success');
+        setTimeout(() => { window.location.href = 'dashboard.html'; }, 600);
+      } catch (apiErr) {
+        err.textContent = apiErr.message || 'Invalid credentials or backend offline.';
+        toast(err.textContent, 'error');
+      }
     });
   }
 
